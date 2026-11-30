@@ -17,9 +17,9 @@
     --yellow-bg: #fef9c3;
   }
   * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
-  body { background: var(--bg); color: var(--text); margin: 0; padding: 14px; }
+  body { background: var(--bg); color: var(--text); margin: 0; padding: 14px; overflow-x: hidden; }
   .container {
-    max-width: 880px; margin: 0 auto; background: var(--card); border-radius: 14px;
+    max-width: 880px; width: 100%; margin: 0 auto; background: var(--card); border-radius: 14px;
     padding: 20px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08); border-top: 5px solid var(--primary);
   }
   header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
@@ -44,12 +44,51 @@
   .tab.active-green { background: var(--whatsapp); color: #fff; }
   .section { display: none; }
   .section.active { display: block; }
-  .controls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+
+  /* Top Controls: Class + Date aligned cleanly to container margins on all screens */
+  .controls-top {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; width: 100%;
+  }
+  .control-field { min-width: 0; width: 100%; }
   input[type="text"], input[type="date"], select, textarea {
-    width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 8px;
+    display: block; width: 100%; max-width: 100%; min-width: 0; margin: 0;
+    padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 8px;
     font-size: 0.95rem; background: #fff; color: var(--text);
+    height: 42px;
+  }
+  textarea { height: auto; }
+  /* Fix iOS / Safari native date input overflow & inner padding */
+  input[type="date"] {
+    -webkit-appearance: none;
+    appearance: none;
+    line-height: 1.2;
   }
   input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
+
+  /* Multi-Section Selector Box */
+  .section-selector-box {
+    background: #f8fafc; border: 1.5px solid var(--border); border-radius: 10px;
+    padding: 10px 12px; margin-bottom: 12px;
+  }
+  .section-selector-header {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+    gap: 8px; margin-bottom: 8px;
+  }
+  .section-selector-header span { font-weight: 700; font-size: 0.88rem; color: #1e293b; }
+  .section-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .sec-chip {
+    padding: 7px 14px; border-radius: 8px; border: 1.5px solid var(--border);
+    background: #fff; color: var(--text); font-weight: 700; font-size: 0.88rem;
+    cursor: pointer; transition: 0.15s; user-select: none;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .sec-chip:hover { border-color: var(--primary); }
+  .sec-chip.selected {
+    background: var(--primary); color: #fff; border-color: var(--primary);
+  }
+  .sec-chip .chk { font-size: 0.85rem; }
+
+  .search-wrap { margin-bottom: 12px; width: 100%; }
   .quick-bar {
     display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
     background: #eff6ff; padding: 10px 12px; border-radius: 8px; border: 1px solid #bfdbfe; margin-bottom: 12px;
@@ -61,7 +100,7 @@
   }
   .pill-btn:hover { background: var(--primary); color: #fff; }
   .student-grid {
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
     gap: 8px; max-height: 360px; overflow-y: auto; padding: 6px; margin-bottom: 16px;
     border: 1px solid #e2e8f0; border-radius: 10px; background: #fafafa;
   }
@@ -74,6 +113,11 @@
   .student-card.absent {
     background: var(--absent-bg); border-color: var(--absent-border); font-weight: 700; color: #991b1b;
   }
+  .sec-tag {
+    display: inline-block; background: #e0e7ff; color: #1e40af; font-size: 0.72rem;
+    font-weight: 700; padding: 1px 5px; border-radius: 4px; margin-right: 4px;
+  }
+  .student-card.absent .sec-tag { background: #fecaca; color: #991b1b; }
   .status-dot {
     font-size: 0.72rem; padding: 2px 6px; border-radius: 4px; font-weight: 700;
     background: #dcfce7; color: #166534; flex-shrink: 0;
@@ -111,13 +155,13 @@
   @media (max-width: 768px) {
     body { padding: 10px; }
     .container { padding: 16px; border-radius: 12px; }
-    .controls { grid-template-columns: repeat(3, 1fr); }
-    .student-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); max-height: 50vh; }
+    .controls-top { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .student-grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); max-height: 50vh; }
   }
 
   /* Mobile Phones */
   @media (max-width: 540px) {
-    body { padding: 6px; }
+    body { padding: 8px; }
     .container { padding: 12px; border-radius: 10px; }
     header { flex-direction: column; align-items: flex-start; gap: 8px; }
     h2 { font-size: 1.18rem; }
@@ -125,8 +169,11 @@
     .badge-count, .badge-status { font-size: 0.82rem; padding: 5px 10px; }
     .tabs { gap: 6px; }
     .tab { flex: 1 1 auto; text-align: center; padding: 8px 10px; font-size: 0.84rem; }
-    .controls { grid-template-columns: 1fr; gap: 8px; }
-    input[type="text"], input[type="date"], select, textarea { font-size: 16px; padding: 10px; }
+    .controls-top { grid-template-columns: 1fr; gap: 8px; }
+    input[type="text"], input[type="date"], select, textarea {
+      font-size: 16px; padding: 10px 12px; width: 100%; max-width: 100%; height: 44px;
+    }
+    textarea { height: auto; }
     .quick-bar { flex-direction: column; align-items: stretch; gap: 8px; }
     .quick-bar > div { display: flex; width: 100%; gap: 6px; }
     .quick-bar .pill-btn { flex: 1; text-align: center; padding: 8px 6px; }
@@ -159,24 +206,30 @@
 
   <!-- TAB 1: DAILY ATTENDANCE -->
   <div id="mark" class="section active">
-    <div class="controls">
-      <div>
+    <div class="controls-top">
+      <div class="control-field">
         <label style="margin-top:0;">Select Class</label>
         <select id="classSelect" onchange="onClassChange()"></select>
       </div>
-      <div>
-        <label style="margin-top:0;">Select Section</label>
-        <select id="sectionSelect" onchange="onSectionChange()"></select>
-      </div>
-      <div>
+      <div class="control-field">
         <label style="margin-top:0;">Date</label>
         <input type="date" id="attDate" onchange="updatePreview()">
       </div>
-
     </div>
 
-    <div class="controls" style="grid-template-columns: 1fr;">
-      <input type="text" id="searchBox" placeholder="Search Roll No. or Student Name..." onkeyup="renderStudents()">
+    <div class="section-selector-box">
+      <div class="section-selector-header">
+        <span>Select Section(s) — Tap multiple sections to combine students:</span>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="pill-btn" onclick="selectAllSections()">Select All Sections</button>
+          <button type="button" class="pill-btn" onclick="selectFirstSectionOnly()">Single Section</button>
+        </div>
+      </div>
+      <div class="section-pills" id="sectionPills"></div>
+    </div>
+
+    <div class="search-wrap">
+      <input type="text" id="searchBox" placeholder="Search Roll No., Section, or Student Name..." onkeyup="renderStudents()">
     </div>
 
     <div class="quick-bar">
@@ -250,6 +303,7 @@ Best regards,
 Caesar School`;
 
   let studentRecords = [];
+  let selectedSections = new Set();
   let absentSet = new Set();
 
   document.getElementById('attDate').valueAsDate = new Date();
@@ -303,7 +357,6 @@ Caesar School`;
       const parts = lines[i].split(',').map(p => p.trim().replace(/^"|"$/g, ''));
       if (parts.length < 4) continue;
       if (i === 0 && parts[0].toLowerCase() === 'class') continue;
-      // Support both 4-col (Class,Section,Roll,Student Name) and 6-col (Class,Section,Roll,CS_No,Student Name,Class Teacher)
       if (parts.length >= 6) {
         records.push({ cls: parts[0], sec: parts[1], roll: parts[2], name: parts[4], ct: parts[5] });
       } else {
@@ -354,53 +407,119 @@ Caesar School`;
     onClassChange();
   }
 
-  function onClassChange() {
-    const selectedClass = document.getElementById('classSelect').value;
-    const sectionSelect = document.getElementById('sectionSelect');
-    const prevSec = sectionSelect.value;
-    const sections = [...new Set(studentRecords.filter(r => r.cls === selectedClass).map(r => r.sec))];
-    sectionSelect.innerHTML = '';
-    sections.forEach(s => {
-      const opt = document.createElement('option');
-      opt.value = s;
-      opt.textContent = 'Section ' + s;
-      sectionSelect.appendChild(opt);
-    });
-    if (sections.includes(prevSec)) sectionSelect.value = prevSec;
-    onSectionChange();
+  function getAvailableSectionsForClass(cls) {
+    return [...new Set(studentRecords.filter(r => r.cls === cls).map(r => r.sec))];
   }
 
-  function onSectionChange() {
+  function onClassChange() {
+    const selectedClass = document.getElementById('classSelect').value;
+    const sections = getAvailableSectionsForClass(selectedClass);
+    selectedSections.clear();
+    if (sections.length > 0) {
+      selectedSections.add(sections[0]);
+    }
     absentSet.clear();
+    renderSectionPills();
+    onSectionsUpdated();
+  }
+
+  function renderSectionPills() {
+    const selectedClass = document.getElementById('classSelect').value;
+    const sections = getAvailableSectionsForClass(selectedClass);
+    const container = document.getElementById('sectionPills');
+    container.innerHTML = '';
+
+    sections.forEach(sec => {
+      const isSelected = selectedSections.has(sec);
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'sec-chip' + (isSelected ? ' selected' : '');
+      chip.innerHTML = `<span class="chk">${isSelected ? '☑' : '☐'}</span> Section ${sec}`;
+      chip.onclick = () => toggleSection(sec);
+      container.appendChild(chip);
+    });
+  }
+
+  function toggleSection(sec) {
+    if (selectedSections.has(sec)) {
+      if (selectedSections.size === 1) {
+        showToast('At least one section must remain selected.');
+        return;
+      }
+      selectedSections.delete(sec);
+      // Remove absentees belonging to the deselected section
+      const cls = document.getElementById('classSelect').value;
+      for (const key of [...absentSet]) {
+        if (key.startsWith(`${cls}|${sec}|` )) absentSet.delete(key);
+      }
+    } else {
+      selectedSections.add(sec);
+    }
+    renderSectionPills();
+    onSectionsUpdated();
+  }
+
+  function selectAllSections() {
+    const selectedClass = document.getElementById('classSelect').value;
+    const sections = getAvailableSectionsForClass(selectedClass);
+    selectedSections = new Set(sections);
+    renderSectionPills();
+    onSectionsUpdated();
+  }
+
+  function selectFirstSectionOnly() {
+    const selectedClass = document.getElementById('classSelect').value;
+    const sections = getAvailableSectionsForClass(selectedClass);
+    selectedSections.clear();
+    if (sections.length > 0) selectedSections.add(sections[0]);
+    // Keep only absentees from that section
+    for (const key of [...absentSet]) {
+      if (!key.startsWith(`${selectedClass}|${sections[0]}|`)) absentSet.delete(key);
+    }
+    renderSectionPills();
+    onSectionsUpdated();
+  }
+
+  function onSectionsUpdated() {
     const active = getActiveStudents();
-    const ct = active.length > 0 && active[0].ct ? ` | Class Teacher: ${active[0].ct}` : '';
+    const teachers = [...new Set(active.map(s => s.ct).filter(Boolean))];
+    const ct = teachers.length > 0 ? ` | Class Teacher: ${teachers.join(', ')}` : '';
     document.getElementById('ctSubtitle').textContent = `Session 2026–2027${ct}`;
     renderStudents();
   }
 
   function getActiveStudents() {
     const cls = document.getElementById('classSelect').value;
-    const sec = document.getElementById('sectionSelect').value;
-    return studentRecords.filter(r => r.cls === cls && r.sec === sec);
+    const orderedSecs = getAvailableSectionsForClass(cls).filter(s => selectedSections.has(s));
+    let result = [];
+    orderedSecs.forEach(sec => {
+      const secStudents = studentRecords.filter(r => r.cls === cls && r.sec === sec);
+      result = result.concat(secStudents);
+    });
+    return result;
   }
 
   function getStudentKey(s) {
-    return `${s.roll} - ${s.name}`;
+    return `${s.cls}|${s.sec}|${s.roll}|${s.name}`;
   }
 
   function renderStudents() {
     const grid = document.getElementById('studentGrid');
-    const query = document.getElementById('searchBox').value.toLowerCase();
+    const query = document.getElementById('searchBox').value.toLowerCase().trim();
     const students = getActiveStudents();
+    const multiSection = selectedSections.size > 1;
     grid.innerHTML = '';
 
     students.forEach(s => {
       const key = getStudentKey(s);
-      if (!key.toLowerCase().includes(query)) return;
+      const searchTarget = `${s.sec} ${s.roll} ${s.name}`.toLowerCase();
+      if (query && !searchTarget.includes(query)) return;
+
       const isAbsent = absentSet.has(key);
       const card = document.createElement('div');
       card.className = 'student-card' + (isAbsent ? ' absent' : '');
-      card.innerHTML = `<span><strong>${s.roll}.</strong> ${s.name}</span><span class="status-dot">${isAbsent ? 'ABSENT' : 'P'}</span>`;
+      const secBadge = multiSection ? `<span class="sec-tag">${s.sec}</span>` : '';
+      card.innerHTML = `<span>${secBadge}<strong>${s.roll}.</strong> ${s.name.toUpperCase()}</span><span class="status-dot">${isAbsent ? 'ABSENT' : 'P'}</span>`;
       card.onclick = () => {
         if (absentSet.has(key)) absentSet.delete(key);
         else absentSet.add(key);
@@ -421,17 +540,25 @@ Caesar School`;
     document.getElementById('absentBadge').textContent = `Absent: ${absentCount} / ${total}`;
 
     const cls = document.getElementById('classSelect').value || '';
-    const sec = document.getElementById('sectionSelect').value || '';
+    const orderedSecs = getAvailableSectionsForClass(cls).filter(s => selectedSections.has(s));
+    const secLabel = orderedSecs.join(', ');
+    const multiSection = orderedSecs.length > 1;
+
     const rawDate = document.getElementById('attDate').value;
     const formattedDate = rawDate ? rawDate.split('-').reverse().join('/') : '';
 
     const absentListText = absentCount > 0
-      ? absentStudents.map((s, idx) => `${idx + 1}. ${s.name} (Roll No. ${s.roll})`).join('\n')
+      ? absentStudents.map((s, idx) => {
+          const upperName = s.name.trim().toUpperCase();
+          return multiSection
+            ? `${idx + 1}. ${upperName} (Sec ${s.sec}, Roll No. ${s.roll})`
+            : `${idx + 1}. ${upperName} (Roll No. ${s.roll})`;
+        }).join('\n')
       : 'None (100% Attendance)';
 
     let msg = document.getElementById('templateInput').value;
     msg = msg.replace(/{CLASS}/g, cls)
-             .replace(/{SECTION}/g, sec)
+             .replace(/{SECTION}/g, secLabel)
              .replace(/{DATE}/g, formattedDate)
              .replace(/{TOTAL}/g, total)
              .replace(/{PRESENT}/g, presentCount)
@@ -489,7 +616,7 @@ Caesar School`;
   function downloadMasterCSV() {
     let csv = 'Class,Section,Roll,Student Name,Class Teacher\n';
     studentRecords.forEach(r => {
-      csv += `"${r.cls}","${r.sec}","${r.roll}","${r.name}","${r.ct || ''}"\n`;
+      csv += `"${r.cls}","${r.sec}","${r.roll}","${r.name.toUpperCase()}","${r.ct || ''}"\n`;
     });
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const link = document.createElement('a');
